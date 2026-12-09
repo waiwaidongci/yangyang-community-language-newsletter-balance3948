@@ -9,13 +9,14 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/demo.sqlite3 demo --scenario fixtures/cancel-readback.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
 python3 -m service --db state/live.sqlite3 serve
 ```
 
-使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
+使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应；`fixtures/cancel-readback.json` 复演取消回读（已用前缀保留、尾段重排、重叠拒绝）。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
 
 ## 容器运行
 
@@ -47,6 +48,9 @@ service/             业务服务包
     language_balance.py Balance language coverage, deadlines and available reading space for the next issue.
     operations.py      Track source-independent live facts, including timestamped corrections and removals.
     planning.py        Save recommendations along with the evidence and usage claims each proposes.
+    readback.py        Cancellation split policy and disjoint whole-window/segment accounting.
+    handoffs.py        Turn one live recommendation into a reviewed handoff, booking its claim atomically; cancellation readback retains the elapsed used prefix.
+    cancel_readback.py Stable import surface for the cancellation readback feature.
     workflow.py        Bind the online feed, facts, planning and review operations.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入

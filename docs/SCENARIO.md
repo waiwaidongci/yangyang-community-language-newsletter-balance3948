@@ -18,3 +18,7 @@
 | 12 | `open-newsletter-layout` | `state` |
 | 13 | `review-newsletter-layout` | `state`、`sequence` |
 | 14 | `review-newsletter-layout` | `state`、`sequence` |
+
+## 取消回读演示
+
+对新库运行 `python3 -m service --db state/readback.sqlite3 demo --scenario fixtures/cancel-readback.json`。该 14 步脚本在窗口开始 600 秒后取消已审批的 `rb-main-review`，随后核对：`inspect-cancel-readback` 按原单返回 `[start_at, 取消时刻)` 的 `used` 保留段与 `[取消时刻, end_at)` 的 `released` 尾段；尾段计划 `rb-tail` 可打开并审批通过；与已用前缀重叠的 `rb-overlap` 计划得到 `no_match`。整窗回读的 `busy_seconds + free_seconds` 等于窗口长度，分段查询之和与整窗一致。

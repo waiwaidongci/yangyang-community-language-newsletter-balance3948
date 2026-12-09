@@ -1,0 +1,181 @@
+[
+  {
+    "action": "stage-community-news",
+    "data": {
+      "feed": "rb-feed",
+      "rows": [
+        {
+          "id": "bus-change",
+          "topic": "transit",
+          "priority": 8,
+          "deadline": 1796687200,
+          "urgent": true,
+          "editions": [
+            {"language": "es", "words": 35, "cleared": true, "reference": "draft-es"},
+            {"language": "en", "words": 30, "cleared": true, "reference": "draft-en"}
+          ]
+        },
+        {
+          "id": "hall-reopen",
+          "topic": "services",
+          "priority": 8,
+          "deadline": 1796687200,
+          "urgent": false,
+          "editions": [
+            {"language": "so", "words": 32, "cleared": true, "reference": "draft-so"},
+            {"language": "en", "words": 29, "cleared": false, "reference": "draft-en"}
+          ]
+        },
+        {
+          "id": "old-sign",
+          "topic": "transit",
+          "priority": 8,
+          "deadline": 1796680300,
+          "urgent": false,
+          "editions": [
+            {"language": "en", "words": 8, "cleared": true, "reference": "draft-en"}
+          ]
+        },
+        {
+          "id": "double-es",
+          "topic": "transit",
+          "priority": 8,
+          "deadline": 1796687200,
+          "urgent": false,
+          "editions": [
+            {"language": "es", "words": 30, "cleared": true, "reference": "draft-es"},
+            {"language": "ES", "words": 30, "cleared": true, "reference": "draft-ES"}
+          ]
+        }
+      ]
+    },
+    "expect": {"accepted": 3}
+  },
+  {
+    "action": "publish-newsletter-input",
+    "data": {"feed": "rb-feed", "expected_version": 0, "reason": "取消回读演示来源目录"},
+    "expect": {"version": 1}
+  },
+  {
+    "action": "balance-newsletter-editions",
+    "data": {
+      "plan_id": "rb-main",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "languages": ["en", "es", "so"],
+      "space": 80,
+      "required_topics": ["transit", "services"],
+      "previous_coverage": {"en": 12, "es": 2, "so": 0},
+      "issue": "rb-round"
+    },
+    "expect": {"status": "recommendations", "version": 1}
+  },
+  {
+    "action": "open-newsletter-layout",
+    "data": {
+      "plan_id": "rb-main",
+      "option_id": "bus-change:es+hall-reopen:so",
+      "handoff": "rb-main-review",
+      "actor": "op-lin",
+      "at": 1796680008
+    },
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "rb-main-review",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680025,
+      "note": "复核候选承诺并占用整窗"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "rb-main-review",
+      "expected_sequence": 2,
+      "action": "cancel",
+      "actor": "op-mira",
+      "at": 1796681200,
+      "note": "窗口已开始 600 秒，取消并保留已用前缀"
+    },
+    "expect": {"state": "cancelled", "sequence": 3}
+  },
+  {
+    "action": "inspect-cancel-readback",
+    "data": {"handoff": "rb-main-review"},
+    "expect": {"mode": "handoff", "handoff": "rb-main-review", "state": "cancelled"}
+  },
+  {
+    "action": "balance-newsletter-editions",
+    "data": {
+      "plan_id": "rb-tail",
+      "known_at": 1796680000,
+      "start_at": 1796681200,
+      "end_at": 1796682400,
+      "languages": ["en", "es", "so"],
+      "space": 80,
+      "required_topics": ["transit", "services"],
+      "previous_coverage": {"en": 12, "es": 2, "so": 0},
+      "issue": "rb-round"
+    },
+    "expect": {"status": "recommendations"}
+  },
+  {
+    "action": "open-newsletter-layout",
+    "data": {
+      "plan_id": "rb-tail",
+      "option_id": "bus-change:es+hall-reopen:so",
+      "handoff": "rb-tail-review",
+      "actor": "op-lin",
+      "at": 1796681200
+    },
+    "expect": {"state": "review"}
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "rb-tail-review",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796681200,
+      "note": "后排计划只占用取消后释放的尾段"
+    },
+    "expect": {"state": "approved", "sequence": 2}
+  },
+  {
+    "action": "inspect-claimed-slots",
+    "data": {"start_at": 1796680600, "end_at": 1796682400}
+  },
+  {
+    "action": "inspect-cancel-readback",
+    "data": {"start_at": 1796680600, "end_at": 1796682400},
+    "expect": {"mode": "window"}
+  },
+  {
+    "action": "balance-newsletter-editions",
+    "data": {
+      "plan_id": "rb-overlap",
+      "known_at": 1796680000,
+      "start_at": 1796680900,
+      "end_at": 1796681500,
+      "languages": ["en", "es", "so"],
+      "space": 80,
+      "required_topics": ["transit", "services"],
+      "previous_coverage": {"en": 12, "es": 2, "so": 0},
+      "issue": "rb-round"
+    },
+    "expect": {"status": "no_match"}
+  },
+  {
+    "action": "inspect-cancel-readback",
+    "data": {"start_at": 1796680600, "end_at": 1796681200, "subject": "rb-round"},
+    "expect": {"mode": "window", "subject": "rb-round"}
+  }
+]
